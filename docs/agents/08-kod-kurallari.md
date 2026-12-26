@@ -90,6 +90,7 @@ Bu dosya **bağlayıcıdır**. Çelişki olursa kod ve bu dosya geçerlidir; `AG
 | `servers.json` biçimi veya sayıları | `05-sunucu-listesi.md`, `README.md` |
 | Test sayısı/komutları | `07-test-ve-dogrulama.md`, `09-kontrol-listesi.md` |
 | PHP sürümü, bağımlılık, komut | `01-depo-ve-ortam.md`, `README.md` |
+| CI/workflow veya action sürümü | `01-depo-ve-ortam.md` (§ CI), `06-tuzaklar.md`, `09-kontrol-listesi.md` |
 | Yeni kural/yasak | bu dosya + `AGENTS.md` özet maddesi |
 | Kullanıcıya dönük kullanım | `README.md` (İngilizce ve Türkçe bölüm birlikte) |
 

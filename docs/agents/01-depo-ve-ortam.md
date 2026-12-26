@@ -40,6 +40,22 @@ php bin/whois example.com # canlı sorgu (elle)
 - `composer.lock` kütüphane deposunda tutulmaz; sürüm aralıkları `composer.json` içindedir.
 - `.gitattributes` ile `vendor/`, `tests/`, `phpunit.xml` **dağıtım arşivinden** çıkarılır.
 - Commit/push yalnız kullanıcı açıkça isterse yapılır; her değişiklik turunda kısa commit mesajı önerilir.
+- **Nesne biçimi SHA-256'dır** (`.git/config` → `extensions.objectformat=sha256`). Commit kimlikleri
+  64 karakterdir; SHA-1 varsayan araçlar bu depoda çalışmaz (`06-tuzaklar.md`).
+
+## CI (GitHub Actions)
+
+| Alan | Değer |
+|---|---|
+| Dosya | `.github/workflows/tests.yml` |
+| Tetikleyici | `push` → `main`, tüm `pull_request` |
+| Runner / PHP | `ubuntu-latest`, PHP `8.5` (`shivammathur/setup-php@v2`) |
+| Adımlar | checkout → PHP → `composer validate --strict` → `composer install` → `composer lint` → `composer test` |
+| Checkout sürümü | `actions/checkout@v7` — **v6.0.3 altına düşürülmez** |
+
+`actions/checkout@v4` ve öncesi çalışma alanını `git init` ile SHA-1 olarak kurar; SHA-256 depoda
+`fatal: couldn't find remote ref <64 karakter>` veya `mismatched algorithms: client sha1; server sha256`
+hatası verir. v6.0.3 ile gelen düzeltme (`checkout init for SHA-256 repositories`) bu yüzden zorunludur.
 
 ## Dizin haritası
 

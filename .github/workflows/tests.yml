@@ -17,7 +17,9 @@ jobs:
         php: ['8.5']
 
     steps:
-      - uses: actions/checkout@v4
+      # v6.0.3+ initialises the workspace with the repository's own object
+      # format; v4 always ran `git init` as SHA-1 and failed on this SHA-256 repo.
+      - uses: actions/checkout@v7
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2

@@ -52,3 +52,15 @@
     kaldırıldı; geriye uyumluluk katmanı eklenmez.
 19. **`servers.json` kökten `resources/` altına taşındı.** Yol `ServerRegistry::defaultPath()` içinde
     tek yerde tanımlıdır; başka yerde sabit yol yazılmaz.
+
+## CI ve araç zinciri
+
+20. **Depo SHA-256 nesne biçimindedir.** `actions/checkout@v4` ve öncesi çalışma alanını `git init` ile
+    SHA-1 kurar; SHA-256 uzakta `fatal: couldn't find remote ref <64 karakter>` ya da
+    `mismatched algorithms: client sha1; server sha256` hatası çıkar. `actions/checkout@v7` kullanılır
+    (düzeltme v6.0.3'te geldi); sürüm düşürülmez.
+21. **Yerelde `git init` + `fetch` de aynı hatayı verir.** Bu depoda çalışırken `git clone` kullanılır;
+    `git clone` nesne biçimini uzakla pazarlık eder. Elle `git init` gerekirse
+    `git init --object-format=sha256` yazılır.
+22. **SHA-1 varsayan araçlar sessizce kırılır.** 40 karakterlik commit kimliği bekleyen betikler,
+    `git rev-parse --short` çıktısını sabit uzunlukta varsayan komutlar bu depoda yanlış sonuç verir.

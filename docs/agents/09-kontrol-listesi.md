@@ -35,6 +35,12 @@
 - [ ] `AGENTS.md` özet maddeleri hâlâ doğru
 - [ ] `/gitrepos/documents` etkilendiyse güncellendi ve ayrı commit mesajı önerildi
 
+## CI
+
+- [ ] `.github/workflows/tests.yml` içinde `actions/checkout@v7` (SHA-256 depo; v6.0.3 altına inilmez)
+- [ ] `python3 -c "import yaml;yaml.safe_load(open('.github/workflows/tests.yml'))"` → hatasız
+- [ ] Push sonrası `tests` işi yeşil; checkout adımı `couldn't find remote ref` vermiyor
+
 ## Git
 
 - [ ] `git status` incelendi; `vendor/`, `composer.lock`, `.phpunit.cache/`, `.cptr` listede değil

@@ -40,6 +40,8 @@ bölüme yönlendirir. Çelişki olursa `docs/agents/` ve kod geçerlidir.
   sınıf/enum/arayüz gövdesi ayrı satırda kalır ([`08-kod-kurallari.md`](docs/agents/08-kod-kurallari.md)).
 - **Ağ erişimi testlerde yoktur.** Testler `tests/Fixtures/FakeTransport.php` kullanır; canlı sorgu
   yalnız elle `bin/whois` ile yapılır.
+- **CI'da `actions/checkout@v7` kullanılır.** Depo SHA-256 nesne biçimindedir; v6.0.3 altındaki sürümler
+  `couldn't find remote ref` ile düşer ([`01-depo-ve-ortam.md`](docs/agents/01-depo-ve-ortam.md)).
 - **`servers.json` kalıpları düz metindir**, düzenli ifade olarak derlenmez
   ([`05-sunucu-listesi.md`](docs/agents/05-sunucu-listesi.md)).
 - **Yönlendirme takibi varsayılan kapalıdır**; bir sorgu varsayılan olarak tek ağ isteğidir.

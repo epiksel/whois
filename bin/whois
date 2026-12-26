@@ -1,0 +1,138 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Epiksel\Whois\Exception\WhoisException;
+use Epiksel\Whois\Whois;
+
+$autoloaders = [
+    dirname(__DIR__) . '/vendor/autoload.php',
+    dirname(__DIR__, 3) . '/autoload.php',
+];
+
+$loaded = false;
+
+foreach ($autoloaders as $autoloader) {
+    if (is_file($autoloader)) {
+        require $autoloader;
+        $loaded = true;
+
+        break;
+    }
+}
+
+if (!$loaded) {
+    fwrite(STDERR, "Composer autoloader not found. Run \"composer install\" first.\n");
+    exit(1);
+}
+
+$arguments = array_slice($argv, 1);
+$options = ['json' => false, 'raw' => false, 'timeout' => 10.0, 'servers' => null, 'referral' => false];
+$domains = [];
+
+foreach ($arguments as $argument) {
+    if ($argument === '--json') {
+        $options['json'] = true;
+    } elseif ($argument === '--raw') {
+        $options['raw'] = true;
+    } elseif ($argument === '--referral') {
+        $options['referral'] = true;
+    } elseif ($argument === '--help' || $argument === '-h') {
+        $options['help'] = true;
+    } elseif (str_starts_with($argument, '--timeout=')) {
+        $options['timeout'] = (float) substr($argument, strlen('--timeout='));
+    } elseif (str_starts_with($argument, '--servers=')) {
+        $options['servers'] = substr($argument, strlen('--servers='));
+    } else {
+        $domains[] = $argument;
+    }
+}
+
+if (isset($options['help']) || $domains === []) {
+    $usage = <<<'TXT'
+        epiksel/whois — WHOIS lookup CLI
+
+        Usage:
+          whois [options] <domain> [domain...]
+
+        Options:
+          --json             Print the result as JSON
+          --raw              Print the registry answer without escaping
+          --referral         Repeat the query at the registrar server named in thin answers
+          --timeout=<sec>    Network timeout in seconds (default: 10)
+          --servers=<file>   Alternative servers.json
+          -h, --help         Show this help
+
+        Examples:
+          whois example.com
+          whois --json example.com example.org
+          whois --timeout=5 --raw example.com
+          whois --referral --json example.com
+
+        TXT;
+
+    fwrite(STDOUT, $usage . "\n");
+    exit($domains === [] && !isset($options['help']) ? 1 : 0);
+}
+
+try {
+    $whois = Whois::create($options['servers'], $options['timeout'], $options['referral']);
+} catch (WhoisException $exception) {
+    fwrite(STDERR, $exception->getMessage() . "\n");
+    exit(1);
+}
+
+$exitCode = 0;
+$results = [];
+
+foreach ($domains as $domain) {
+    try {
+        $response = $whois->lookup($domain);
+    } catch (WhoisException $exception) {
+        $exitCode = 1;
+
+        if ($options['json']) {
+            $results[] = ['domain' => $domain, 'error' => $exception->getMessage()];
+        } else {
+            fwrite(STDERR, sprintf("%s: %s\n", $domain, $exception->getMessage()));
+        }
+
+        continue;
+    }
+
+    if ($options['json']) {
+        $results[] = [
+            'domain' => $response->domainName(),
+            'unicode' => $response->domain->unicode,
+            'server' => $response->server->server,
+            'referral' => $response->referralServer,
+            'status' => $response->status->value,
+            'available' => $response->isAvailable(),
+            'text' => $response->text(),
+        ];
+
+        continue;
+    }
+
+    if ($options['raw']) {
+        fwrite(STDOUT, $response->text() . "\n\n");
+
+        continue;
+    }
+
+    fwrite(STDOUT, sprintf(
+        "%s — %s (%s%s)\n%s\n\n",
+        $response->domainName(),
+        $response->status->value,
+        $response->server->server,
+        $response->referralServer === null ? '' : ' → ' . $response->referralServer,
+        $response->text(),
+    ));
+}
+
+if ($options['json']) {
+    fwrite(STDOUT, json_encode($results, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+}
+
+exit($exitCode);

@@ -1,0 +1,49 @@
+{
+    "name": "epiksel/whois",
+    "description": "WHOIS lookup library for PHP 8.5+ with PSR-4 autoloading, Composer support and a bundled TLD server registry.",
+    "type": "library",
+    "license": "GPL-3.0-or-later",
+    "keywords": [
+        "whois",
+        "domain",
+        "domain-availability",
+        "domain-lookup",
+        "psr-4"
+    ],
+    "require": {
+        "php": ">=8.5",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.5"
+    },
+    "suggest": {
+        "ext-curl": "Needed for the TLDs whose WHOIS data is served over HTTP instead of port 43.",
+        "ext-iconv": "Used as a fallback when converting non UTF-8 WHOIS answers.",
+        "ext-intl": "Needed for IDN (unicode) domain names, converted with idn_to_ascii()."
+    },
+    "autoload": {
+        "psr-4": {
+            "Epiksel\\Whois\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Epiksel\\Whois\\Tests\\": "tests/"
+        }
+    },
+    "bin": [
+        "bin/whois"
+    ],
+    "scripts": {
+        "lint": "find src bin tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l",
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": false
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
